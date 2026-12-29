@@ -1,5 +1,6 @@
 {
   const $ = (id) => document.getElementById(id);
+  const PER_PLAY = 10; // 1回に出す問題数
   let genre, questions, index, score, missed;
 
   const shuffle = (list) => {
@@ -39,7 +40,7 @@
 
   const start = (g) => {
     genre = g;
-    questions = shuffle(g.questions);
+    questions = shuffle(g.questions).slice(0, PER_PLAY);
     index = 0;
     score = 0;
     missed = [];
