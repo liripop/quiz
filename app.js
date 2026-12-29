@@ -21,6 +21,42 @@
 
   const label = (g) => g.name.replace("\n", "・");
 
+  // 総合: 全ジャンルから出題する
+  const ALL = {
+    name: "総合",
+    color: `conic-gradient(${GENRES.map((g) => g.color).join(",")},${GENRES[0].color})`,
+  };
+  const genreOf = new Map(GENRES.flatMap((g) => g.questions.map((q) => [q, g])));
+
+  // どのジャンルからも最低1問を選び、残りは全問題から選ぶ
+  const pickAll = () => {
+    const first = shuffle(GENRES).slice(0, PER_PLAY).map((g) => shuffle(g.questions)[0]);
+    const rest = shuffle([...genreOf.keys()].filter((q) => !first.includes(q)));
+    return shuffle([...first, ...rest.slice(0, PER_PLAY - first.length)]);
+  };
+
+  // 問題ごとの成績 { 問題文: [正解数, 解答数] } をこのブラウザに保存する
+  const STORE = "liripop-quiz-stats";
+  let stats = {};
+  const loadStats = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      if (saved && typeof saved === "object") stats = saved;
+    } catch { /* 保存できない環境では、開いている間だけ記録する */ }
+  };
+  const record = (text, ok) => {
+    loadStats(); // 別のタブで遊んだ分を消さないように読み直す
+    const [right, total] = stats[text] ?? [0, 0];
+    stats[text] = [right + (ok ? 1 : 0), total + 1];
+    try { localStorage.setItem(STORE, JSON.stringify(stats)); } catch { /* 同上 */ }
+  };
+  const rateText = (text) => {
+    const [right, total] = stats[text] ?? [0, 0];
+    return total
+      ? `正答率 ${Math.round(right / total * 100)}%(${total}回中${right}回正解)`
+      : "正答率 --%(はじめての問題)";
+  };
+
   const show = (id) => {
     for (const s of ["home", "quiz", "result"]) $(s).hidden = s !== id;
     scrollTo(0, 0);
@@ -40,11 +76,10 @@
 
   const start = (g) => {
     genre = g;
-    questions = shuffle(g.questions).slice(0, PER_PLAY);
+    questions = g === ALL ? pickAll() : shuffle(g.questions).slice(0, PER_PLAY);
     index = 0;
     score = 0;
     missed = [];
-    $("genre-name").textContent = label(g);
     $("dots").replaceChildren(...questions.map(() => el("i")));
     show("quiz");
     ask();
@@ -54,6 +89,9 @@
     const [text, choices] = questions[index];
     $("count").textContent = `${index + 1} / ${questions.length}`;
     $("dots").children[index].className = "now";
+    $("genre-name").textContent = genre === ALL
+      ? `総合(${label(genreOf.get(questions[index]))})` : label(genre);
+    $("rate").textContent = rateText(text);
     $("question").textContent = text;
     $("feedback").replaceChildren();
     $("next").hidden = true;
@@ -70,10 +108,12 @@
   };
 
   const answer = (picked) => {
-    const [, [correct], note] = questions[index];
+    const [text, [correct], note] = questions[index];
     const ok = picked === correct;
     if (ok) score++;
     else missed.push(questions[index]);
+    record(text, ok);
+    $("rate").textContent = rateText(text);
 
     for (const b of $("choices").children) {
       b.disabled = true;
@@ -106,14 +146,15 @@
     $("review").replaceChildren(...(missed.length ? [el("h3", "まちがえた問題")] : []),
       ...missed.map(([text, [correct], note]) => {
         const a = el("article");
-        a.append(el("p", text), el("p", `正解: ${correct}`, "answer"), el("p", note));
+        a.append(el("p", text), el("p", `正解: ${correct}`, "answer"), el("p", note), el("p", rateText(text), "rate"));
         return a;
       }));
     show("result");
     $("score").focus();
   };
 
-  $("genres").append(...GENRES.map((g) => {
+  loadStats();
+  $("genres").append(...[ALL, ...GENRES].map((g) => {
     const b = el("button", "", "candy");
     b.type = "button";
     b.style.setProperty("--c", g.color);
