@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>liripop quiz</title>
+<meta name="claude:search" content="ジャンルを選んで遊ぶ日本語の4択クイズアプリ。歴史、地理、科学、生き物、文学・ことば、スポーツの6ジャンルから選び、1問ごとに正解と解説を確認し、最後に得点とまちがえた問題を見返せる。黄色い背景にキャンディ形のボタンが並ぶポップなデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="home">
+    <h1 tabindex="-1">liripop quiz</h1>
+    <p id="lead">ジャンルをえらんでね</p>
+    <div id="genres" role="group" aria-labelledby="lead"></div>
+  </section>
+
+  <section id="quiz" hidden>
+    <header>
+      <button id="quit" class="sub" type="button">やめる</button>
+      <p id="genre-name"></p>
+      <p id="count"></p>
+    </header>
+    <div id="dots" aria-hidden="true"></div>
+    <h2 id="question" tabindex="-1"></h2>
+    <div id="choices" role="group" aria-labelledby="question"></div>
+    <div id="feedback" role="status"></div>
+    <button id="next" class="main" type="button" hidden></button>
+  </section>
+
+  <section id="result" hidden>
+    <p id="result-genre"></p>
+    <h2 id="score" tabindex="-1"></h2>
+    <p id="message"></p>
+    <div class="actions">
+      <button id="retry" class="main" type="button">もう一度</button>
+      <button id="to-home" class="sub" type="button">ジャンルをえらぶ</button>
+    </div>
+    <div id="review"></div>
+  </section>
+</main>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
