@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>liripop quiz</title>
-<meta name="claude:search" content="ジャンルを選んで遊ぶ日本語の4択クイズアプリ。歴史、地理、科学、生き物、文学・ことば、スポーツ、エンタメ、ハリー・ポッター、Snow Manの9ジャンルと、全ジャンルから出る総合から選び、1問ごとに正解と解説、自分の正答率を確認し、最後に得点とまちがえた問題を見返せる。黄色い背景にキャンディ形のボタンが並ぶポップなデザイン。">
+<meta name="claude:search" content="ジャンルを選んで遊ぶ日本語の4択クイズアプリ。歴史、地理、科学、生き物、文学・ことば、スポーツ、エンタメ、ハリー・ポッター、Snow Manの9ジャンルと、全ジャンルから出る総合から選び、ジャンルのトップページで難易度(易しい、普通、難しい)を決めてスタートする。1問ごとに正解と解説、自分の正答率を確認し、最後に得点とまちがえた問題を見返せる。黄色い背景にキャンディ形のボタンが並ぶポップなデザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
@@ -18,6 +18,15 @@
     <div id="genres" role="group" aria-labelledby="lead"></div>
   </section>
 
+  <section id="genre" hidden>
+    <h2 id="genre-title" tabindex="-1"><span id="genre-candy" class="candy"></span></h2>
+    <p id="level-label">難易度をえらんでね</p>
+    <div id="levels" role="group" aria-labelledby="level-label"></div>
+    <p id="genre-info" role="status"></p>
+    <button id="start" class="main" type="button">スタート</button>
+    <button id="back" class="sub" type="button">ジャンルをえらぶ</button>
+  </section>
+
   <section id="quiz" hidden>
     <header>
       <button id="quit" class="sub" type="button">やめる</button>
@@ -25,7 +34,7 @@
       <p id="count"></p>
     </header>
     <div id="dots" aria-hidden="true"></div>
-    <p id="rate" class="rate"></p>
+    <p class="rate"><span id="level-name"></span> <span id="rate"></span></p>
     <h2 id="question" tabindex="-1"></h2>
     <div id="choices" role="group" aria-labelledby="question"></div>
     <div id="feedback" role="status"></div>
@@ -38,6 +47,7 @@
     <p id="message"></p>
     <div class="actions">
       <button id="retry" class="main" type="button">もう一度</button>
+      <button id="to-genre" class="sub" type="button">難易度をかえる</button>
       <button id="to-home" class="sub" type="button">ジャンルをえらぶ</button>
     </div>
     <div id="review"></div>

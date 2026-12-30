@@ -1,6 +1,8 @@
 {
   const $ = (id) => document.getElementById(id);
   const PER_PLAY = 10; // 1回に出す問題数
+  const LEVELS = [["easy", "易しい"], ["normal", "普通"], ["hard", "難しい"]];
+  let level = "normal";
   let genre, questions, index, score, missed;
 
   const shuffle = (list) => {
@@ -26,12 +28,15 @@
     name: "総合",
     color: `conic-gradient(${GENRES.map((g) => g.color).join(",")},${GENRES[0].color})`,
   };
-  const genreOf = new Map(GENRES.flatMap((g) => g.questions.map((q) => [q, g])));
+  const genreOf = new Map(GENRES.flatMap((g) => Object.values(g.questions).flat().map((q) => [q, g])));
 
-  // どのジャンルからも最低1問を選び、残りは全問題から選ぶ
+  // 選んだ難易度の問題
+  const pool = (g) => g === ALL ? GENRES.flatMap(pool) : g.questions[level];
+
+  // どのジャンルからも最低1問を選び、残りは同じ難易度の全問題から選ぶ
   const pickAll = () => {
-    const first = shuffle(GENRES).slice(0, PER_PLAY).map((g) => shuffle(g.questions)[0]);
-    const rest = shuffle([...genreOf.keys()].filter((q) => !first.includes(q)));
+    const first = shuffle(GENRES).slice(0, PER_PLAY).map((g) => shuffle(pool(g))[0]);
+    const rest = shuffle(pool(ALL).filter((q) => !first.includes(q)));
     return shuffle([...first, ...rest.slice(0, PER_PLAY - first.length)]);
   };
 
@@ -58,7 +63,7 @@
   };
 
   const show = (id) => {
-    for (const s of ["home", "quiz", "result"]) $(s).hidden = s !== id;
+    for (const s of ["home", "genre", "quiz", "result"]) $(s).hidden = s !== id;
     scrollTo(0, 0);
   };
 
@@ -74,10 +79,34 @@
     document.querySelector("h1").focus();
   };
 
-  const start = (g) => {
+  const candyFace = (g) => {
+    const face = el("span", g.name);
+    face.insertAdjacentHTML("beforeend", SWIRL);
+    return face;
+  };
+
+  const levelName = () => LEVELS.find(([id]) => id === level)[1];
+
+  const setLevel = (id) => {
+    level = id;
+    for (const b of $("levels").children) b.setAttribute("aria-pressed", b.dataset.level === id);
+    $("genre-info").textContent = `${pool(genre).length}問の中から${PER_PLAY}問`;
+  };
+
+  // ジャンルのトップページ
+  const openGenre = (g) => {
     genre = g;
-    questions = g === ALL ? pickAll() : shuffle(g.questions).slice(0, PER_PLAY);
+    $("genre-candy").style.setProperty("--c", g.color);
+    $("genre-candy").replaceChildren(candyFace(g));
+    setLevel(level);
+    show("genre");
+    $("genre-title").focus();
+  };
+
+  const start = () => {
+    questions = genre === ALL ? pickAll() : shuffle(pool(genre)).slice(0, PER_PLAY);
     index = 0;
+    $("level-name").textContent = levelName();
     score = 0;
     missed = [];
     $("dots").replaceChildren(...questions.map(() => el("i")));
@@ -137,7 +166,7 @@
 
   const finish = () => {
     const rate = score / questions.length;
-    $("result-genre").textContent = label(genre);
+    $("result-genre").textContent = `${label(genre)}(${levelName()})`;
     $("score").textContent = `${score} / ${questions.length}`;
     $("message").textContent =
       rate === 1 ? "全問正解! すばらしい!" :
@@ -159,19 +188,28 @@
     b.type = "button";
     b.style.setProperty("--c", g.color);
     b.setAttribute("aria-label", label(g));
-    const face = el("span", g.name);
-    face.insertAdjacentHTML("beforeend", SWIRL);
-    b.append(face);
-    b.onclick = () => start(g);
+    b.append(candyFace(g));
+    b.onclick = () => openGenre(g);
     return b;
   }));
 
+  $("levels").append(...LEVELS.map(([id, name]) => {
+    const b = el("button", name);
+    b.type = "button";
+    b.dataset.level = id;
+    b.onclick = () => setLevel(id);
+    return b;
+  }));
+
+  $("start").onclick = start;
+  $("back").onclick = goHome;
   $("next").onclick = () => {
     index++;
     if (index < questions.length) ask();
     else finish();
   };
-  $("quit").onclick = goHome;
+  $("quit").onclick = () => openGenre(genre);
+  $("to-genre").onclick = () => openGenre(genre);
   $("to-home").onclick = goHome;
-  $("retry").onclick = () => start(genre);
+  $("retry").onclick = start;
 }
