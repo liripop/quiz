@@ -19,7 +19,7 @@
     return node;
   };
 
-  const label = (g) => g.name.replace("\n", "・");
+  const label = (g) => g.label ?? g.name.replace("\n", "・");
 
   // 総合: 全ジャンルから出題する
   const ALL = {
